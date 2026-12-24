@@ -285,14 +285,20 @@
     .print-sheet img {
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
-      opacity: 1 !important;
       visibility: visible !important;
+    }
+    .print-sheet .kp-foto,
+    .print-sheet .kp-logo,
+    .print-sheet .kp-ttd-img {
+      opacity: 1 !important;
     }
     .print-sheet .kp-watermark-logo {
       opacity: 0.14 !important;
+      mix-blend-mode: multiply;
     }
     .print-sheet .kp-cap-img {
       opacity: 0.75 !important;
+      mix-blend-mode: multiply;
     }
 
     .batch-list { max-height: 220px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; padding: 8px; }
@@ -397,7 +403,7 @@
                 <div class="form-group"><label>Baris 2 (Dinas)</label><input type="text" id="kpKop2" value="DINAS PENDIDIKAN DAN KEBUDAYAAN" oninput="renderKartu()" /></div>
                 <div class="form-group"><label>Baris 3 (Nama Sekolah)</label><input type="text" id="kpKop3" value="SMA NEGERI 1 NANGA PINOH" oninput="renderKartu()" /></div>
                 <div class="form-group"><label>Baris 4 (Alamat & Telp)</label><input type="text" id="kpKop4" value="JL. KOTA BARU KM. 1 NANGA PINOH TELP. (0568) 202005" oninput="renderKartu()" /></div>
-                <div class="form-group"><label>Baris 5 (Email & Website)</label><input type="text" id="kpKop5" value="email : smansa.borneo1982@yahoo.co.id / website : https://sman1nangapinoh.schoolpro.id/" oninput="renderKartu()" /></div>
+                <div class="form-group"><label>Baris 5 (Email & Website)</label><input type="text" id="kpKop5" value="email : smansa.borneo1982@yahoo.co.id / website : www.sman1pinoh.sch.id" oninput="renderKartu()" /></div>
                 <div class="form-group"><label>Watermark Logo (Kanan Bawah)</label><input type="file" accept="image/*" onchange="loadImageInput(this, 'wmLogo')" /></div>
                 <div class="form-group"><label>Impor Logo Kiri</label><input type="file" accept="image/*" onchange="loadImageInput(this, 'logoProv')" /></div>
                 <div class="form-group"><label>Impor Logo Kanan</label><input type="file" accept="image/*" onchange="loadImageInput(this, 'logoSekolah')" /></div>
@@ -665,20 +671,47 @@
       document.getElementById('pvBarcodeNum').textContent = nisn;
     }
     function loadImageInput(input, target) {
-      const file = input.files[0];
+      const file = input && input.files && input.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        const url = e.target.result;
-        if (target === 'foto') { uploadedFotoBase64 = url; assets.currentFoto = url; setImgOrEmpty(document.getElementById('pvFoto'), url); }
-        if (target === 'logoProv') { assets.logoProv = url; setImgOrEmpty(document.getElementById('pvLogoProv'), url); }
-        if (target === 'logoSekolah') {
-          assets.logoSekolah = url; setImgOrEmpty(document.getElementById('pvLogoSekolah'), url);
-          if (!assets.wmLogo) { setImgOrEmpty(document.getElementById('pvWmLogo'), url); setImgOrEmpty(document.getElementById('pvWmLogoBack'), url); }
+        const rawUrl = e.target.result;
+        const applyAsset = (url) => {
+          if (target === 'foto') { uploadedFotoBase64 = url; assets.currentFoto = url; setImgOrEmpty(document.getElementById('pvFoto'), url); }
+          if (target === 'logoProv') { assets.logoProv = url; setImgOrEmpty(document.getElementById('pvLogoProv'), url); }
+          if (target === 'logoSekolah') {
+            assets.logoSekolah = url; setImgOrEmpty(document.getElementById('pvLogoSekolah'), url);
+            if (!assets.wmLogo) { setImgOrEmpty(document.getElementById('pvWmLogo'), url); setImgOrEmpty(document.getElementById('pvWmLogoBack'), url); }
+          }
+          if (target === 'wmLogo') { assets.wmLogo = url; setImgOrEmpty(document.getElementById('pvWmLogo'), url); setImgOrEmpty(document.getElementById('pvWmLogoBack'), url); }
+          if (target === 'ttd') { assets.ttd = url; setImgOrEmpty(document.getElementById('pvTtd'), url); }
+          if (target === 'cap') { assets.cap = url; setImgOrEmpty(document.getElementById('pvCap'), url); }
+          if (input) input.value = '';
+        };
+
+        // Untuk aset transparan (logo, watermark, TTD, cap), normalisasi lewat canvas PNG agar konsisten di HP
+        if (target === 'foto') {
+          applyAsset(rawUrl);
+          return;
         }
-        if (target === 'wmLogo') { assets.wmLogo = url; setImgOrEmpty(document.getElementById('pvWmLogo'), url); setImgOrEmpty(document.getElementById('pvWmLogoBack'), url); }
-        if (target === 'ttd') { assets.ttd = url; setImgOrEmpty(document.getElementById('pvTtd'), url); }
-        if (target === 'cap') { assets.cap = url; setImgOrEmpty(document.getElementById('pvCap'), url); }
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const c = document.createElement('canvas');
+            const maxDim = 900;
+            const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+            c.width = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+            c.height = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            applyAsset(c.toDataURL('image/png'));
+          } catch (err) {
+            applyAsset(rawUrl);
+          }
+        };
+        img.onerror = () => applyAsset(rawUrl);
+        img.src = rawUrl;
       };
       reader.readAsDataURL(file);
     }
