@@ -218,9 +218,9 @@
       background: transparent; padding: 2px 7px 3px; border-radius: 5px;
       border: none; box-shadow: none;
     }
-    .kp-ttd-img-wrap { height: 20px; position: relative; display: flex; justify-content: center; align-items: center; margin: 1px 0; }
-    .kp-ttd-img { max-height: 20px; object-fit: contain; position: relative; z-index: 2; }
-    .kp-cap-img { position: absolute; left: 16px; top: -3px; width: 26px; height: 26px; object-fit: contain; opacity: 0.75; z-index: 1; }
+    .kp-ttd-img-wrap { height: 34px; position: relative; display: flex; justify-content: center; align-items: center; margin: 0; }
+    .kp-ttd-img { max-height: 36px; max-width: 96px; object-fit: contain; position: relative; z-index: 2; transform: translateX(12px); }
+    .kp-cap-img { position: absolute; left: 26px; top: 1px; width: 32px; height: 32px; object-fit: contain; opacity: 0.78; z-index: 1; }
     .kp-kepsek-name { font-weight: 800; text-decoration: underline; }
 
     .kp-bottom-bar { height: 11px; background: var(--kp-bottom-bar); width: 100%; flex-shrink: 0; position: relative; z-index: 3; }
@@ -270,9 +270,9 @@
     .print-sheet .kp-right-col td.lbl { width: 18.2mm; }
     .print-sheet .kp-front-footer { padding: 0 2.5mm 1mm; margin-top: -6.8mm; }
     .print-sheet .kp-front-ttd { font-size: 4.2pt; min-width: 32mm; line-height: 1.18; padding: 0.4mm 1.2mm; background: transparent !important; border: none !important; box-shadow: none !important; }
-    .print-sheet .kp-ttd-img-wrap { height: 4.2mm; }
-    .print-sheet .kp-ttd-img { max-height: 4.2mm; }
-    .print-sheet .kp-cap-img { width: 5.4mm; height: 5.4mm; left: 3.2mm; top: -0.6mm; }
+    .print-sheet .kp-ttd-img-wrap { height: 7.4mm; }
+    .print-sheet .kp-ttd-img { max-height: 7.8mm; max-width: 21mm; transform: translateX(2.4mm); }
+    .print-sheet .kp-cap-img { width: 6.6mm; height: 6.6mm; left: 5.4mm; top: 0.4mm; }
     .print-sheet .kp-bottom-bar { height: 2.2mm; }
     .print-sheet .kp-watermark-logo { width: 31mm; height: 31mm; }
     .print-sheet .kp-back-header { padding: 1.8mm 3mm; }
@@ -297,7 +297,7 @@
       mix-blend-mode: multiply;
     }
     .print-sheet .kp-cap-img {
-      opacity: 0.75 !important;
+      opacity: 0.78 !important;
       mix-blend-mode: multiply;
     }
 
